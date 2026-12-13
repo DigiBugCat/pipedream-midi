@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pipe Dream · Compare the instruments</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: var(--foreground, CanvasText);
+      font-family: var(--font-sans, system-ui, sans-serif);
+      font-size: 14px;
+      color-scheme: light dark;
+    }
+    main {
+      max-width: 850px;
+      margin: auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    h2 {
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      font-weight: 600;
+      margin: 0;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      line-height: 1.25;
+    }
+    button:focus-visible {
+      outline: 2px solid var(--ring, #c37819);
+      outline-offset: 4px;
+      border-radius: var(--radius, 10px);
+    }
+    #all {
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    #all:hover {
+      text-decoration: underline;
+    }
+    svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+    #sounds {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .voice {
+      min-width: 0;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .art {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      width: 100%;
+      aspect-ratio: 16/11;
+      border-radius: var(--radius, 10px);
+      background: var(--secondary, #382643);
+    }
+    .art img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .mark {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      bottom: 7px;
+      left: 7px;
+      border: 1px solid #ffffff54;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      background: #110e1cd9;
+      color: white;
+    }
+    .voice:is(:hover, [aria-pressed='true']) .mark {
+      color: #302218;
+      background: #ffcb76;
+    }
+    .art:after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 4px;
+      background: #ffcd72;
+      width: var(--progress, 0%);
+    }
+    .voice b,
+    .voice small {
+      display: block;
+      line-height: 1.35;
+    }
+    .voice b {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .voice small {
+      font-size: 12px;
+      color: var(--muted-foreground, GrayText);
+      margin-top: 2px;
+    }
+    audio {
+      width: 100%;
+    }
+    @media (max-width: 550px) {
+      #sounds {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .voice {
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+      }
+      .art {
+        width: 78px;
+        height: 47px;
+      }
+      .mark {
+        bottom: 9px;
+        left: 24px;
+      }
+      .voice b {
+        font-size: 14px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h2>Same six notes, five sounds</h2>
+      <button id="all"></button>
+    </header>
+    <div id="sounds"></div>
+    <audio hidden preload="metadata" controls src="data:audio/mp4;base64,__SOUND__"></audio>
+  </main>
+  <script>
+    const sounds = [
+      ['Old marimba', 'General MIDI', '__previous__'],
+      ['Vibraphone', 'Gold bars', '__gold__'],
+      ['Marimba', 'Rosewood', '__wood__'],
+      ['Xylophone', 'Moving rail', '__rail__'],
+      ['Chimes', 'Suspended tubes', '__bells__'],
+    ]
+    const all = document.querySelector('#all'),
+      area = document.querySelector('#sounds'),
+      audio = document.querySelector('audio')
+    const icon = (active) =>
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+      (active ? 'M6 6h12v12H6z' : 'M7 4l13 8-13 8z') +
+      '"/></svg>'
+    let selected = -1,
+      continuous = false,
+      frame = 0
+    const buttons = sounds.map(([title, subtitle, img], i) => {
+      const btn = document.createElement('button')
+      btn.className = 'voice'
+      btn.innerHTML =
+        '<span class="art"><img alt="" src="data:image/webp;base64,' +
+        img +
+        '"><span class="mark"></span></span><span><b>' +
+        title +
+        '</b><small>' +
+        subtitle +
+        '</small></span>'
+      btn.onclick = () => (i === selected && !continuous ? stop() : play(i, false))
+      area.append(btn)
+      return btn
+    })
+    function show() {
+      all.innerHTML = icon(continuous) + (continuous ? 'Stop' : 'Play all')
+      buttons.forEach((b, i) => {
+        b.setAttribute('aria-pressed', String(i === selected))
+        b.querySelector('.mark').innerHTML = icon(i === selected)
+        b.style.removeProperty('--progress')
+      })
+    }
+    function stop() {
+      cancelAnimationFrame(frame)
+      audio.pause()
+      selected = -1
+      continuous = false
+      show()
+    }
+    function update() {
+      const t = audio.currentTime
+      if (!continuous && t >= (selected + 1) * 4 - 0.026) {
+        stop()
+        return
+      }
+      if (continuous && Math.floor(t / 4) !== selected && t < 20) {
+        selected = Math.floor(t / 4)
+        show()
+      }
+      buttons[selected]?.style.setProperty(
+        '--progress',
+        Math.max(0, Math.min(100, (t / 4 - selected) * 100)) + '%',
+      )
+      frame = requestAnimationFrame(update)
+    }
+    async function play(i, sequence) {
+      stop()
+      selected = i
+      continuous = sequence
+      show()
+      audio.currentTime = 4 * i
+      try {
+        await audio.play()
+        if (selected === i) frame = requestAnimationFrame(update)
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          stop()
+          audio.hidden = false
+        }
+      }
+    }
+    all.onclick = () => (continuous ? stop() : play(0, true))
+    audio.onended = stop
+    audio.ontimeupdate = () => {
+      if (!continuous && selected >= 0 && audio.currentTime >= (selected + 1) * 4 - 0.02) stop()
+    }
+    show()
+  </script>
+</html>

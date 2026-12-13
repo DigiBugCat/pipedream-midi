@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 60" fill="none">
+  <defs>
+    <linearGradient id="tube" x1="4" y1="7" x2="51" y2="53" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffe7a6"/><stop offset=".39" stop-color="#ffcc69"/><stop offset=".84" stop-color="#ff9943"/><stop offset="1" stop-color="#ffd87e"/>
+    </linearGradient>
+    <radialGradient id="marble" cx=".3" cy=".2" r=".79">
+      <stop stop-color="#fffcee"/><stop offset=".28" stop-color="#fff3cc"/><stop offset=".69" stop-color="#ffba57"/><stop offset="1" stop-color="#dd742b"/>
+    </radialGradient>
+  </defs>
+  <g stroke="url(#tube)" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 29v9.5A14.5 14.5 0 0 0 35 38.5V25a8 8 0 0 1 16 0v6a8 8 0 0 1-8 8"/>
+    <path d="M16 21v17.5a4.5 4.5 0 0 0 9 0V25A18 18 0 0 1 43 7"/>
+  </g>
+  <path d="M1 26h10L8.8 32H3.2zm10-8h10l-2.2 6h-5.6z" fill="#ffd477"/>
+  <circle cx="15.7" cy="8" r="5.3" fill="url(#marble)"/>
+</svg>

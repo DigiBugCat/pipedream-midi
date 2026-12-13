@@ -1,0 +1,14 @@
+.DS_Store
+.build/
+.swiftpm/
+.work/
+dist/
+DerivedData/
+*.xcuserstate
+*.xcuserdata/
+node_modules/
+*.log
+coverage/
+playwright-report/
+test-results/
+public/performance.m4a

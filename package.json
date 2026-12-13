@@ -1,0 +1,45 @@
+{
+  "name": "pipedream",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "tsx --test test/*.test.ts",
+    "check": "npm run build && npm test",
+    "soundtrack": "sh scripts/score-reference.sh",
+    "portable": "vite build --mode portable && node scripts/portable.mjs",
+    "compose": "tsx scripts/compose.ts",
+    "render": "node scripts/render.mjs",
+    "cues": "tsx scripts/cues.ts",
+    "test:browser": "node scripts/browser-check.mjs",
+    "notices": "node scripts/notices.mjs",
+    "voices": "tsx scripts/make-voices.ts",
+    "listen": "tsx scripts/listen.ts",
+    "check:geometry": "tsx scripts/clearance.ts",
+    "test:site": "node scripts/browser-check.mjs --site"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "fflate": "0.8.3",
+    "lucide": "^1.91.0",
+    "mediabunny": "^1.66.7",
+    "spessasynth_core": "^4.4.16",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "generaluser": "^1.47.1",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

@@ -1,0 +1,7 @@
+.work/
+node_modules/
+dist/
+src/music/film.json
+src/music/wave.json
+public/NOTICES.txt
+package-lock.json

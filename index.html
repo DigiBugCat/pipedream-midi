@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#120e1c" />
+    <meta
+      name="description"
+      content="Watch a kinetic orchestra play Clockwork Overture, or drop in a MIDI file and watch the machines perform it."
+    />
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="Pipe Dream · MIDI orchestra" />
+    <meta property="og:description" content="Seven kinetic instruments, played by your MIDI files in the browser." />
+    <meta property="og:image" content="https://measurement.works/pipedream/player.webp" />
+    <meta property="og:url" content="https://measurement.works/pipedream/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Pipe Dream · MIDI orchestra</title>
+  </head>
+  <body>
+    <main id="player" aria-label="Pipe Dream music player">
+      <canvas id="stage" aria-label="3D orchestra. Drag to orbit and scroll to zoom."></canvas>
+      <div id="veil"></div>
+      <div id="loading"><img src="/assets/icon.svg" alt="" /><span>Pipe Dream</span><i></i></div>
+      <header class="hud">
+        <div class="group">
+          <button
+            id="library"
+            class="track"
+            aria-label="Choose music"
+            aria-haspopup="true"
+            title="Choose music"
+          >
+            <img src="/assets/icon.svg" alt="" />
+            <span class="track-text">
+              <span class="track-title"><span id="song">Clockwork Overture</span><span data-icon="down"></span></span>
+              <span id="artist">Original MIDI demo · 7 parts</span>
+            </span>
+          </button>
+        </div>
+        <div class="group actions">
+          <button class="pill glass" id="mixer" hidden title="Mix channels" aria-label="Mix channels">
+            <span data-icon="mix"></span><span>Mix</span>
+          </button>
+          <button class="pill glass" id="live" title="Play an instrument" aria-label="Play live">
+            <span data-icon="keys"></span><span>Play live</span>
+          </button>
+          <button class="pill primary" id="open" aria-label="Open MIDI file" title="Open a MIDI file or ZIP (O)">
+            <span data-icon="open"></span><span>Open MIDI</span>
+          </button>
+          <button id="settings" class="round glass" title="Options" aria-label="Options" aria-haspopup="true">
+            <span data-icon="more"></span>
+          </button>
+        </div>
+      </header>
+      <section class="transport hud" aria-label="Playback controls">
+        <div class="seek">
+          <time id="elapsed">0:00</time>
+          <div id="wave">
+            <canvas id="unplayed"></canvas>
+            <canvas id="played"></canvas>
+            <div id="needle"></div>
+            <output id="seek-hint" hidden></output>
+            <input
+              type="range"
+              id="scrub"
+              min="0"
+              max="203.04"
+              step="0.01"
+              value="0"
+              aria-label="Playback position"
+            />
+          </div>
+          <time id="total">3:23</time>
+        </div>
+        <div class="tool-row">
+          <div class="group camera-group">
+            <button id="view" class="pill glass" aria-haspopup="true" title="Camera views (C)">
+              <span data-icon="camera"></span><span id="view-label">Auto camera</span
+              ><span data-icon="down"></span>
+            </button>
+            <button
+              id="recenter"
+              class="round glass"
+              aria-label="Resume auto camera"
+              title="Resume auto camera (C)"
+              hidden
+            >
+              <span data-icon="home"></span>
+            </button>
+          </div>
+          <div class="group controls">
+            <button
+              class="round skip"
+              id="previous"
+              aria-label="Previous track or restart"
+              title="Previous track or restart"
+            >
+              <span data-icon="prev"></span>
+            </button>
+            <button
+              class="round seek-step"
+              id="back"
+              aria-label="Back 10 seconds"
+              title="Back 10 seconds (←)"
+            >
+              <span data-icon="back"></span><i>10</i>
+            </button>
+            <button class="round" id="play" aria-label="Play" title="Play (Space)" disabled>
+              <span data-icon="play"></span>
+            </button>
+            <button
+              class="round seek-step"
+              id="ahead"
+              aria-label="Forward 10 seconds"
+              title="Forward 10 seconds (→)"
+            >
+              <span data-icon="ahead"></span><i>10</i>
+            </button>
+            <button class="round skip" id="next" aria-label="Next track" title="Next track">
+              <span data-icon="next"></span>
+            </button>
+          </div>
+          <div class="group audio-group">
+            <button
+              id="repeat"
+              class="round"
+              title="Repeat track (L)"
+              aria-label="Repeat track"
+              aria-pressed="false"
+            >
+              <span data-icon="repeat"></span>
+            </button>
+            <button
+              id="rate"
+              class="round"
+              title="Playback speed"
+              aria-label="Playback speed"
+              aria-haspopup="true"
+            >
+              1×
+            </button>
+            <div class="group level">
+              <button id="mute" class="round" aria-label="Mute" title="Mute (M)">
+                <span data-icon="sound"></span>
+              </button>
+              <input
+                id="volume"
+                class="level-control"
+                type="range"
+                min="0"
+                max="1"
+                step=".01"
+                value=".78"
+                aria-label="Volume"
+              />
+            </div>
+            <button id="fullscreen" class="round" title="Fullscreen (F)" aria-label="Fullscreen">
+              <span data-icon="expand"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section id="live-strip" class="hud" aria-label="Live keyboard" hidden></section>
+      <div id="panels"></div>
+      <div id="toast" role="status" hidden></div>
+      <div id="drop" hidden>
+        <span data-icon="open"></span><strong>Drop MIDI files or a ZIP</strong><span>Files stay on this device</span>
+      </div>
+      <input id="file" type="file" accept=".mid,.midi,.kar,.rmi,.zip,audio/midi,audio/x-midi,application/zip" multiple hidden />
+      <input id="bank" type="file" accept=".sf2,.sf3,.dls" hidden />
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
